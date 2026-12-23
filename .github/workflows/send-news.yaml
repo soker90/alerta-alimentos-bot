@@ -2,6 +2,13 @@ name: Búsqueda de nuevas noticias
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - master
+    paths:
+      - 'alertUtils.js'
+      - 'test/**'
+      - '.github/workflows/send-news.yaml'
   schedule:
     - cron: 1 8,11,19 * * *
 
