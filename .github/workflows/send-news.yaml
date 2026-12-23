@@ -39,6 +39,7 @@ jobs:
         file_pattern: 'lastNews.json'
 
 
+  # Señal externa para detectar ejecuciones correctas, fallidas o ausentes.
   healthchecks-success:
     name: Healthchecks.io — ejecución correcta
     runs-on: ubuntu-latest
