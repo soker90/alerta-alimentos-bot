@@ -48,7 +48,11 @@ jobs:
       - name: Enviar señal de éxito
         env:
           HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
-        run: curl --fail --silent --show-error --max-time 10 --retry 3 "$HEALTHCHECKS_PING_URL"
+        run: |
+          if [ -z "$HEALTHCHECKS_PING_URL" ]; then
+            echo "::warning::Falta configurar el secreto HEALTHCHECKS_PING_URL"; exit 0
+          fi
+          curl --fail --silent --show-error --max-time 10 --retry 3 "$HEALTHCHECKS_PING_URL"
 
   healthchecks-failure:
     name: Healthchecks.io — ejecución fallida
@@ -59,4 +63,8 @@ jobs:
       - name: Enviar señal de fallo
         env:
           HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
-        run: curl --fail --silent --show-error --max-time 10 --retry 3 "${HEALTHCHECKS_PING_URL}/fail"
+        run: |
+          if [ -z "$HEALTHCHECKS_PING_URL" ]; then
+            echo "::warning::Falta configurar el secreto HEALTHCHECKS_PING_URL"; exit 0
+          fi
+          curl --fail --silent --show-error --max-time 10 --retry 3 "${HEALTHCHECKS_PING_URL}/fail"
