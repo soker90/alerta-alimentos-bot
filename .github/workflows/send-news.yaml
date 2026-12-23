@@ -37,3 +37,26 @@ jobs:
       with:
         commit_message: Add new post
         file_pattern: 'lastNews.json'
+
+
+  healthchecks-success:
+    name: Healthchecks.io — ejecución correcta
+    runs-on: ubuntu-latest
+    needs: downloadStatus
+    if: ${{ success() }}
+    steps:
+      - name: Enviar señal de éxito
+        env:
+          HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
+        run: curl --fail --silent --show-error --max-time 10 --retry 3 "$HEALTHCHECKS_PING_URL"
+
+  healthchecks-failure:
+    name: Healthchecks.io — ejecución fallida
+    runs-on: ubuntu-latest
+    needs: downloadStatus
+    if: ${{ failure() }}
+    steps:
+      - name: Enviar señal de fallo
+        env:
+          HEALTHCHECKS_PING_URL: ${{ secrets.HEALTHCHECKS_PING_URL }}
+        run: curl --fail --silent --show-error --max-time 10 --retry 3 "${HEALTHCHECKS_PING_URL}/fail"
