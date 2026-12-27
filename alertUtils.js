@@ -1,6 +1,6 @@
 export const getAlertSequence = (url) => {
   const pathname = new URL(url, 'https://www.aesan.gob.es').pathname
-  const match = pathname.match(/^\\/alertas\\/(\\d{4})_(\\d+)(?:_[a-z0-9]+)*$/i)
+  const match = pathname.match(/^\/alertas\/(\d{4})_(\d+)(?:_[a-z0-9]+)*$/i)
 
   if (!match) {
     throw new Error(`No se pudo determinar la antigüedad de la alerta: ${url}`)
