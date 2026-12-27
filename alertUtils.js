@@ -47,7 +47,11 @@ export const getNewAlerts = (alerts, lastNewsUrl) => {
   const lastIndex = uniqueAlerts.findIndex(({ url }) => normalizeAlertUrl(url) === lastNewsPath)
 
   if (lastIndex !== -1) {
-    return sortAlerts(uniqueAlerts.slice(0, lastIndex))
+    const lastSequence = getAlertSequence(lastNewsUrl)
+
+    return sortAlerts(uniqueAlerts.slice(0, lastIndex).filter(({ url }) => {
+      return compareAlertSequences(getAlertSequence(url), lastSequence) >= 0
+    }))
   }
 
   // If the stored URL is no longer in AESAN's listing, only publish higher
