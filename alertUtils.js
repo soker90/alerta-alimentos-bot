@@ -18,13 +18,21 @@ export const compareAlertSequences = (first, second) => {
 
 const normalizeAlertUrl = url => new URL(url, 'https://www.aesan.gob.es').pathname
 
+const sortAlerts = alerts => alerts.toSorted((first, second) => {
+  const sequenceOrder = compareAlertSequences(
+    getAlertSequence(first.url),
+    getAlertSequence(second.url)
+  )
+
+  return sequenceOrder || normalizeAlertUrl(first.url).localeCompare(normalizeAlertUrl(second.url))
+})
+
 export const getNewAlerts = (alerts, lastNewsUrl) => {
   const lastNewsPath = normalizeAlertUrl(lastNewsUrl)
   const uniqueAlerts = []
   const seenUrls = new Set()
 
-  // AESAN publishes amendments as separate URLs with the same alert number
-  // (for example, /2026_97 and /2026_97_amp). Keep each version.
+  // Keep distinct AESAN amendments, but remove exact duplicate URLs.
   for (const alert of alerts) {
     const path = normalizeAlertUrl(alert.url)
 
@@ -34,21 +42,19 @@ export const getNewAlerts = (alerts, lastNewsUrl) => {
     }
   }
 
-  // AESAN lists alerts newest first. If the exact last URL is still present,
-  // everything before it is new, including amendments to that same alert.
+  // AESAN normally lists newest first. This also catches amendments to the
+  // latest alert, whose numeric identifier is unchanged.
   const lastIndex = uniqueAlerts.findIndex(({ url }) => normalizeAlertUrl(url) === lastNewsPath)
 
   if (lastIndex !== -1) {
-    return uniqueAlerts.slice(0, lastIndex).reverse()
+    return sortAlerts(uniqueAlerts.slice(0, lastIndex))
   }
 
-  // If the previous URL has fallen off the current listing, fall back to
-  // sequence numbers for ordinary new alerts.
+  // If the stored URL is no longer in AESAN's listing, only publish higher
+  // sequence numbers; older entries in the listing must not be replayed.
   const lastSequence = getAlertSequence(lastNewsUrl)
 
-  return uniqueAlerts
-    .filter(({ url }) => compareAlertSequences(getAlertSequence(url), lastSequence) > 0)
-    .toSorted((first, second) => {
-      return compareAlertSequences(getAlertSequence(first.url), getAlertSequence(second.url))
-    })
+  return sortAlerts(uniqueAlerts.filter(({ url }) => {
+    return compareAlertSequences(getAlertSequence(url), lastSequence) > 0
+  }))
 }
